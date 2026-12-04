@@ -1,0 +1,4 @@
+# kwin renders headless sessions in software through /dev/udmabuf (llvmpipe + memfd
+# backed dmabufs). seated users get it through uaccess, but brokered remote sessions
+# have no seat, so open it up. every account on a server is a desktop user anyway.
+KERNEL=="udmabuf", MODE="0666"

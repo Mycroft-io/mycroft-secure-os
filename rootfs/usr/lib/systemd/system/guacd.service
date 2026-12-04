@@ -1,0 +1,16 @@
+[Unit]
+Description=Guacamole proxy daemon
+After=network.target
+
+[Service]
+# only tomcat talks to it, and it only dials securesessiond on loopback
+ExecStart=/usr/bin/guacd -f -b 127.0.0.1
+User=guacd
+Group=guacd
+# freerdp wants a writable home
+StateDirectory=guacd
+Environment=HOME=/var/lib/guacd
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

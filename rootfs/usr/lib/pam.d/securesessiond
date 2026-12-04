@@ -1,0 +1,14 @@
+#%PAM-1.0
+# the broker has already checked the token, so it never calls pam_authenticate.
+# TODO(homed): pam_systemd_home needs a real auth step and a credential to unlock the home
+auth       required     pam_deny.so
+account    required     pam_nologin.so
+account    include      password-auth
+password   required     pam_deny.so
+session    required     pam_selinux.so close
+session    required     pam_loginuid.so
+session    required     pam_selinux.so open
+session    optional     pam_keyinit.so force revoke
+session    required     pam_namespace.so
+session    include      password-auth
+session    include      postlogin

@@ -1,0 +1,16 @@
+; securesessiond is a display manager as far as policy is concerned: it opens pam sessions
+; and starts plasma in the user's domain, which unconfined_service_t isn't allowed to do.
+(filecon "/usr/bin/securesessiond" file (system_u object_r xdm_exec_t ((s0) (s0))))
+(filecon "/run/securesessiond(/.*)?" any (system_u object_r xdm_var_run_t ((s0) (s0))))
+; guacd connects on 3389, which policy already labels as gnome-remote-desktop's port
+(allow xdm_t gnome_remote_desktop_port_t (tcp_socket (name_bind)))
+; create_users: useradd runs in its own domain, which already owns the account files, homes
+; and mail spool. xdm_t itself gets no write access to /etc/passwd or /etc/shadow.
+(typetransition xdm_t useradd_exec_t process useradd_t)
+(allow xdm_t useradd_exec_t (file (execute open read getattr map)))
+(allow xdm_t useradd_t (process (transition)))
+(roletype system_r useradd_t)
+(allow useradd_t xdm_t (process (sigchld)))
+(allow useradd_t xdm_t (fd (use)))
+; caddy runs as httpd_t and reads the config mycroft-caddy-config writes at start
+(filecon "/run/caddy(/.*)?" any (system_u object_r httpd_var_run_t ((s0) (s0))))

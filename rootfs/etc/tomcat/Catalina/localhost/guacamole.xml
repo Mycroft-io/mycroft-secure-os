@@ -1,0 +1,2 @@
+<!-- served at /guacamole straight from the image, already unpacked, so nothing stale is left in /var after an upgrade -->
+<Context docBase="/usr/share/guacamole/webapp" />

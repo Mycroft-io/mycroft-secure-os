@@ -1,0 +1,49 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mycroft Technologies Inc.
+#
+# writes caddy's config for this server: https in front of guacamole, and securesessiond's
+# /status for the backend. the public address (an ip or a hostname) comes from provisioning in
+# /etc/mycroft/address. without one it's localhost with a certificate from caddy's own ca (the
+# dev vm). runs as caddy before every start, so a new address only needs `systemctl restart caddy`.
+set -eu
+addr=
+[ -r /etc/mycroft/address ] && addr=$(tr -d ' \t\n' < /etc/mycroft/address)
+case $addr in
+    *[!A-Za-z0-9.:-]*) echo "ignoring /etc/mycroft/address: not an ip or hostname" >&2; addr= ;;
+esac
+
+if [ -z "$addr" ]; then
+    site=localhost
+    # browsers send no sni to 127.0.0.1, default_sni picks the certificate for them. caddy would
+    # also try to add its ca to the system's trust store with sudo: not on an server
+    global="default_sni localhost
+    skip_install_trust"
+    tls="tls internal"
+elif printf %s "$addr" | grep -Eq '^[0-9.]+$|:'; then
+    site=$addr
+    # same for an ip address, and the vm only knows its internal one
+    global="default_sni $addr"
+    # let's encrypt only issues ip certificates with the six-day shortlived profile. caddy renews
+    tls="tls {
+        issuer acme {
+            profile shortlived
+        }
+    }"
+else
+    site=$addr
+    global=
+    tls=
+fi
+
+cat > /run/caddy/Caddyfile <<CADDY
+{
+    $global
+}
+$site {
+    $tls
+    # securesessiond's health for the backend (needs its bearer token), everything else is guacamole
+    reverse_proxy /status 127.0.0.1:3390
+    reverse_proxy 127.0.0.1:8080
+}
+CADDY

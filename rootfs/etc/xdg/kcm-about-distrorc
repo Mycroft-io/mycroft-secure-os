@@ -1,0 +1,8 @@
+# System Settings > About this System. replaces the one kde-settings ships.
+# the heading is "Name Version", so Version is left empty to show just the name.
+# Variant, the line underneath, is added by the Dockerfile from os-release ("Fedora Kinoite 45").
+[General]
+LogoPath=mycroft-shield
+Name=Mycroft Secure OS
+Version=
+Website=https://mycroft.io

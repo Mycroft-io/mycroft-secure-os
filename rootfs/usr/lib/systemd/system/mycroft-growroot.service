@@ -1,0 +1,11 @@
+[Unit]
+Description=Grow the root filesystem to fill the disk
+After=local-fs.target
+Before=securesessiond.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/mycroft-growroot
+
+[Install]
+WantedBy=multi-user.target

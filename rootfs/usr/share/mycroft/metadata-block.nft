@@ -1,0 +1,39 @@
+#!/usr/sbin/nft -f
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mycroft Technologies Inc.
+#
+# only root reaches the cloud metadata server. it hands out the instance's user-data, which
+# carries the main key, and the service account's tokens if one is attached. server users
+# get nothing from it.
+#
+# dns is the exception: on gce the resolver is the same address. it's forwarded by
+# systemd-resolved, which doesn't run as root.
+#
+# 169.254.169.254/fd20:ce::254 is the standard metadata server (gcp, aws, azure, openstack); 
+# this table is separate from firewalld's, which leaves it alone on reload.
+
+table inet mycroft_metadata
+delete table inet mycroft_metadata
+
+table inet mycroft_metadata {
+	set servers4 {
+		type ipv4_addr
+		elements = { 169.254.169.254 }
+	}
+	set servers6 {
+		type ipv6_addr
+		elements = { fd20:ce::254 }
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+		ip daddr @servers4 jump metadata
+		ip6 daddr @servers6 jump metadata
+	}
+
+	chain metadata {
+		meta l4proto { tcp, udp } th dport 53 accept
+		meta skuid 0 accept
+		counter reject
+	}
+}

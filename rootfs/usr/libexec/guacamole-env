@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mycroft Technologies Inc.
+#
+# guacamole's json auth key is a subkey of the main key, so provisioning only has one secret
+set -eu
+umask 077
+mkdir -p /run/guacamole
+printf 'JSON_SECRET_KEY=%s\n' "$(/usr/bin/securesessiond subkey guacamole-json)" > /run/guacamole/env

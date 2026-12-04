@@ -1,0 +1,17 @@
+[Unit]
+Description=Keep everyone but root away from the cloud metadata server
+Documentation=file:/usr/share/mycroft/metadata-block.nft
+DefaultDependencies=no
+# in place before any network is up, so before anyone can log in
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /usr/share/mycroft/metadata-block.nft
+ExecStop=/usr/sbin/nft delete table inet mycroft_metadata
+
+[Install]
+WantedBy=sysinit.target

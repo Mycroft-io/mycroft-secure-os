@@ -1,0 +1,9 @@
+# every session here is a headless remote desktop. plasma's defaults turn the screen off after
+# ten idle minutes, and a user who reconnects later gets a black screen until they click.
+# nothing should try to suspend the vm either. users can still override this in ~/.config.
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0

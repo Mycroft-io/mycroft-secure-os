@@ -1,0 +1,18 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mycroft Technologies Inc.
+#
+# grow the root partition and its btrfs to fill the disk. the image is built for a small disk
+# and servers get whatever size they're given. cloud-init can't do it: its growpart needs a
+# tool the image doesn't have, and its resizefs doesn't understand the composefs root.
+# a no-op when the partition already ends at the end of the disk.
+set -euo pipefail
+
+dev=$(findmnt -nvo SOURCE /sysroot)
+disk=/dev/$(lsblk -no PKNAME "$dev")
+part=$(cat "/sys/class/block/$(basename "$dev")/partition")
+
+echo ', +' | sfdisk --no-reread --no-tell-kernel -N "$part" "$disk"
+partx -u "$disk"
+# /sysroot is read-only, /var is the same filesystem
+btrfs filesystem resize max /var

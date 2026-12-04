@@ -1,0 +1,8 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Description": "Mycroft Secure OS theme",
+        "Id": "org.mycroft.secureos.desktop",
+        "Name": "Mycroft Secure OS"
+    }
+}

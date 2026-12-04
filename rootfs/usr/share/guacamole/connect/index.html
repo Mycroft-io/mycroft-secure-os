@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Connecting…</title>
+<style>body { font: 16px system-ui, sans-serif; background: #111; color: #ddd; display: grid; place-items: center; height: 100vh; margin: 0; }</style>
+<p id="status">Connecting…</p>
+<script>
+// the way in from the backend: /connect/#<url-encoded guacamole json auth data>
+//
+// guacamole keeps its login in localStorage, and an existing login wins over a new `data`
+// parameter. its connection still carries the previous session token, which has been used,
+// so the browser would just keep retrying that. this page ends the old login, logs in with
+// the new data and hands over to guacamole, which opens the only connection there is.
+// the fragment never reaches the server, so the data stays out of access logs.
+const KEY = 'GUAC_AUTH_TOKEN';
+const api = '/guacamole/api/tokens';
+
+(async () => {
+    const data = decodeURIComponent(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname);
+    try {
+        const old = JSON.parse(localStorage.getItem(KEY));
+        localStorage.removeItem(KEY);
+        if (old) await fetch(api + '/' + encodeURIComponent(old), { method: 'DELETE' });
+    } catch (e) { /* nothing to end */ }
+
+    const r = data && await fetch(api, { method: 'POST', body: new URLSearchParams({ data }) });
+    if (!r || !r.ok) {
+        document.getElementById('status').textContent = 'This link has expired or was already used. Reload the page.';
+        return;
+    }
+    localStorage.setItem(KEY, JSON.stringify((await r.json()).authToken));
+    location.replace('/guacamole/');
+})();
+</script>

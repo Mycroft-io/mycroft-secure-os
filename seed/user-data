@@ -1,0 +1,11 @@
+#cloud-config
+users:
+  - name: mycroft
+    plain_text_passwd: mycroft
+    lock_passwd: false
+    groups: wheel
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+runcmd:
+  - systemctl enable --now sshd
+  - systemctl restart securesessiond tomcat || true

@@ -1,0 +1,16 @@
+[Unit]
+Description=Headless Plasma session broker for RDP
+After=network.target systemd-logind.service systemd-user-sessions.service
+# the hmac key is per server and comes from provisioning, never from the image
+ConditionPathExists=/etc/securesessiond/key
+
+[Service]
+ExecStart=/usr/bin/securesessiond
+RuntimeDirectory=securesessiond
+RuntimeDirectoryMode=0755
+# workers notice the broker going away and close their sessions themselves
+KillMode=process
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
