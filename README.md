@@ -5,7 +5,7 @@
 # Mycroft Secure OS
 
 An immutable, bootc-based Fedora Kinoite 45 terminal server image that gives each user their own headless
-KDE Plasma desktop in the browser. It runs [Mycroft securesessiond](https://github.com/mycroft/securesessiond) for per-user RDP sessions and Apache Guacamole in front of it, served over HTTPS by Caddy.
+KDE Plasma desktop in the browser. It runs [Mycroft securesessiond](https://github.com/mycroft-io/securesessiond) for per-user RDP sessions and Apache Guacamole in front of it, served over HTTPS by Caddy.
 
 ![Screenshot of a Guac session](docs/screenshot.png)
 
