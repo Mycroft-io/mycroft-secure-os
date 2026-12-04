@@ -1,0 +1,5 @@
+output/
+seed.iso
+*.qcow2
+.claude/settings.local.json
+output/seed/key
