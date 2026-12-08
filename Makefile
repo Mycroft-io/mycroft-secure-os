@@ -1,17 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mycroft Technologies Inc.
 
-IMAGE = localhost/mycroft-os
-# guacamole is built from the tip of upstream main. resolving it to commits here means podman's
-# cache is reused until main moves. pin with: make image GUACD_REV=<commit> GUAC_CLIENT_REV=<commit>
-guac_main = $(or $(shell git ls-remote https://github.com/apache/guacamole-$(1).git refs/heads/main | cut -f1),main)
-GUACD_REV ?= $(call guac_main,server)
-GUAC_CLIENT_REV ?= $(call guac_main,client)
+IMAGE = localhost/mycroft-secure-os
+# guacamole is pinned in the Dockerfile. to try other commits without bumping the pin:
+# make image GUACD_REV=<commit> GUAC_CLIENT_REV=<commit>
 BUILD = podman build --build-context securesessiond=../securesessiond \
-	--build-arg GUACD_REV=$(GUACD_REV) --build-arg GUAC_CLIENT_REV=$(GUAC_CLIENT_REV)
+	$(if $(GUACD_REV),--build-arg GUACD_REV=$(GUACD_REV)) \
+	$(if $(GUAC_CLIENT_REV),--build-arg GUAC_CLIENT_REV=$(GUAC_CLIENT_REV))
 
 # bootc-image-builder writes $(IMAGE) into the disk as the ref `bootc upgrade` follows. for a disk
-# that should upgrade from a registry, build with IMAGE=<registry>/mycroft-os:<tag>
+# that should upgrade from a registry, build with IMAGE=<registry>/mycroft-secure-os:<tag>
 BIB = sudo podman run --rm --privileged --security-opt label=type:unconfined_t \
 	-v ./output:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
 	quay.io/centos-bootc/bootc-image-builder:latest --rootfs btrfs

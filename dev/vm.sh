@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mycroft Technologies Inc.
 #
-# rootless dev loop. the vm tracks localhost/mycroft-os:dev through a registry on
+# rootless dev loop. the vm tracks localhost/mycroft-secure-os:dev through a registry on
 # 127.0.0.1:5000 (10.0.2.2:5000 from inside), the same way servers do bootc upgrade.
 #
 #   dev/vm.sh up            boot it in a qemu window (first run creates it on top of
@@ -23,7 +23,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 d=dev/state
 base=output/qcow2/disk.qcow2
-ref=10.0.2.2:5000/mycroft-os:dev
+ref=10.0.2.2:5000/mycroft-secure-os:dev
 ssh_opts=(-p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
 
 running() { [ -f $d/vm.pid ] && kill -0 "$(cat $d/vm.pid)" 2>/dev/null; }
@@ -109,7 +109,7 @@ push() {
         podman run -d --name mycroft-registry -p 127.0.0.1:5000:5000 docker.io/library/registry:2 >/dev/null
     fi
     podman start mycroft-registry >/dev/null
-    podman push -q --tls-verify=false localhost/mycroft-os:dev 127.0.0.1:5000/mycroft-os:dev
+    podman push -q --tls-verify=false localhost/mycroft-secure-os:dev 127.0.0.1:5000/mycroft-secure-os:dev
 }
 
 upgrade() {

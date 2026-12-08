@@ -17,7 +17,8 @@ securesessiond on loopback. Guacamole only accepts encrypted JSON logins
 has no user database or login form. Sessions use single-use tokens, so each connection needs a fresh
 link.
 
-Guacamole is built from upstream `main`. Pin it with
+Guacamole is built from upstream commits pinned in the Dockerfile (`GUACD_REV` and
+`GUAC_CLIENT_REV`). To try others without changing the pin, run
 `make image GUACD_REV=<commit> GUAC_CLIENT_REV=<commit>`.
 
 ## Provisioning

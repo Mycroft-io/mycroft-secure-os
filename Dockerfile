@@ -23,14 +23,13 @@ COPY --from=securesessiond src src
 RUN --mount=type=cache,target=/root/.cargo/registry --mount=type=cache,target=/src/target \
     cargo build --release --locked && cp target/release/securesessiond /securesessiond
 
-# guacamole is built from upstream git, both halves from the same branch. the Makefile resolves
-# main to commits and passes them in, so a build only reruns these stages when main has moved.
-# there's no checksum to pin while tracking a branch; set the two REV args to commits to pin.
+# guacamole is built from upstream git, both halves pinned to commits on main (not a release, see
+# below). bump GUACD_REV and GUAC_CLIENT_REV together; the Makefile and CI build these defaults.
 #
 # guacd: fedora's package is built against freerdp 2, which can't talk to krdp, and the 1.6.0
 # release crashes with freerdp >= 3.31 (GUACAMOLE-2328, fixed on main).
 FROM quay.io/fedora/fedora:45 AS guacd
-ARG GUACD_REV=main
+ARG GUACD_REV=310c1fd49e6bf8ed20140918de8e25a572c5c8a1
 RUN dnf -y install gcc make autoconf automake libtool perl-interpreter cairo-devel libjpeg-turbo-devel \
         libpng-devel libuuid-devel libwebp-devel openssl-devel freerdp-devel libwinpr-devel && dnf clean all
 WORKDIR /src
@@ -48,7 +47,7 @@ RUN grep -q 'freerdp .* yes (3.x)' configure.log && grep -q 'structs have a cont
 
 # the web app and the json auth extension, built the way upstream's own Dockerfile does
 FROM docker.io/library/maven:3-eclipse-temurin-21 AS webapp
-ARG GUAC_CLIENT_REV=main
+ARG GUAC_CLIENT_REV=b6f42bba46065b829a1a74101785018fe83e7ab1
 RUN apt-get update -q && apt-get install -y -q --no-install-recommends gettext-base && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 RUN curl -fsSL https://github.com/apache/guacamole-client/archive/$GUAC_CLIENT_REV.tar.gz | tar -xz --strip-components=1
