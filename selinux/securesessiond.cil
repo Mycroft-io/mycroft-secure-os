@@ -2,6 +2,14 @@
 ; and starts plasma in the user's domain, which unconfined_service_t isn't allowed to do.
 (filecon "/usr/bin/securesessiond" file (system_u object_r xdm_exec_t ((s0) (s0))))
 (filecon "/run/securesessiond(/.*)?" any (system_u object_r xdm_var_run_t ((s0) (s0))))
+; the token key: only the broker (and unconfined admins, who run `securesessiond mint`) read it.
+(type securesessiond_key_t)
+(roletype object_r securesessiond_key_t)
+(typeattributeset file_type (securesessiond_key_t))
+(typeattributeset non_security_file_type (securesessiond_key_t))
+(typeattributeset non_auth_file_type (securesessiond_key_t))
+(filecon "/etc/securesessiond/key" file (system_u object_r securesessiond_key_t ((s0) (s0))))
+(allow xdm_t securesessiond_key_t (file (open read getattr)))
 ; guacd connects on 3389, which policy already labels as gnome-remote-desktop's port
 (allow xdm_t gnome_remote_desktop_port_t (tcp_socket (name_bind)))
 ; create_users: useradd runs in its own domain, which already owns the account files, homes

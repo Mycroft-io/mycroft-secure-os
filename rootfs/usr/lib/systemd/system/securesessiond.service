@@ -5,6 +5,8 @@ After=network.target systemd-logind.service systemd-user-sessions.service
 ConditionPathExists=/etc/securesessiond/key
 
 [Service]
+# provisioning writes the key into an etc_t directory, so it starts out etc_t
+ExecStartPre=/usr/sbin/restorecon /etc/securesessiond/key
 ExecStart=/usr/bin/securesessiond
 RuntimeDirectory=securesessiond
 RuntimeDirectoryMode=0755
