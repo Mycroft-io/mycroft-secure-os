@@ -102,6 +102,7 @@ RUN sed -i '0,/^auth/s||auth       [success=done default=ignore] pam_exec.so qui
     ln -s ../app-org.kde.krdpserver.service /usr/lib/systemd/user/plasma-workspace.target.wants/ && \
     dnf -y install cloud-init nftables tomcat caddy gwenview okular htop fastfetch \
         libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 && \
+    dnf -y remove --noautoremove plasma-welcome plasma-welcome-fedora && \
     dnf -y swap noopenh264 openh264 && dnf clean all && \
     ldconfig && ! ldd /usr/lib64/libguac-client-rdp.so | grep 'not found' && \
     systemctl enable cloud-init.target mycroft-growroot.service mycroft-metadata-block.service securesessiond.service guacd.service tomcat.service caddy.service bootc-fetch-apply-updates.timer && \

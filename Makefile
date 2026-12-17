@@ -14,7 +14,7 @@ BIB = sudo podman run --rm --privileged --security-opt label=type:unconfined_t \
 	-v ./output:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
 	quay.io/centos-bootc/bootc-image-builder:latest --rootfs btrfs
 
-.PHONY: build qcow2 gce image clean
+.PHONY: build qcow2 gce gce-disk image clean
 
 # root build, in the storage bootc-image-builder reads
 build:
@@ -25,7 +25,10 @@ qcow2: build seed.iso
 	$(BIB) --type qcow2 $(IMAGE)
 
 # output/gce/image.tar.gz, ready for `gcloud compute images create --source-uri`
-gce: build
+gce: build gce-disk
+
+# the same from an $(IMAGE) that's already in root's storage, e.g. one ci built and you pulled
+gce-disk:
 	mkdir -p output
 	$(BIB) --type gce $(IMAGE)
 
