@@ -104,7 +104,7 @@ RUN sed -i '0,/^auth/s||auth       [success=done default=ignore] pam_exec.so qui
         libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 && \
     dnf -y swap noopenh264 openh264 && dnf clean all && \
     ldconfig && ! ldd /usr/lib64/libguac-client-rdp.so | grep 'not found' && \
-    systemctl enable cloud-init.target mycroft-growroot.service mycroft-metadata-block.service securesessiond.service guacd.service tomcat.service caddy.service && \
+    systemctl enable cloud-init.target mycroft-growroot.service mycroft-metadata-block.service securesessiond.service guacd.service tomcat.service caddy.service bootc-fetch-apply-updates.timer && \
     firewall-offline-cmd --add-service=http --add-service=https && \
     systemctl set-default multi-user.target && \
     . /usr/lib/os-release && echo "Variant=Fedora $VARIANT $VERSION_ID" >> /etc/xdg/kcm-about-distrorc && \
